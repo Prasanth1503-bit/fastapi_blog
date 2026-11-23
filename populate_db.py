@@ -1,4 +1,5 @@
 import asyncio
+import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -243,6 +244,7 @@ async def clear_existing_data() -> None:
 
     # Clear database tables (order respects foreign keys)
     async with AsyncSessionLocal() as db:
+        await db.execute(delete(models.PasswordResetToken))
         await db.execute(delete(models.Post))
         await db.execute(delete(models.User))
         await db.commit()
@@ -377,6 +379,17 @@ async def populate() -> None:
     print(f"  {len(USERS)} users")
     print(f"  {len(POSTS) + 1} posts")
     print("  Profile pictures saved locally")
+
+
+
+
+
+# ... rest of populate_db.py ...
+
+if __name__ == "__main__":
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    asyncio.run(populate())
 
 
 if __name__ == "__main__":
